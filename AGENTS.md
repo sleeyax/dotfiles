@@ -372,6 +372,8 @@ YAML reads a bare `~` as null, which is why the source is quoted.
 `repository` and `archives` checks run every 2 weeks and `spot` every 3 months; `data` reads back the whole repository and so is never scheduled.
 The spot check hashes with `xxh64sum`, which comes from `xxhash`, a borg dependency.
 `retries: 3` with `retry_wait: 300` backs off linearly, retrying about 5, 15 and 30 minutes after the first failure — enough to outlast a router reboot.
+Retries are off for now: borgmatic 2.2.1's retry loop has no exit on success, so a run that succeeds goes on through every attempt, each one a new archive, and with 3 retries it sits through all 30 minutes of waits.
+`retry_wait` stays set so that putting `retries: 3` back is the whole revert once a release fixes it; until then, a run that fails fails on its first try.
 A dropped connection can leave its lock on the box well after the client gave up: on panda's first backup the lock outlived a connection reset by more than 19 minutes and was gone within 28 without a `break-lock`, so the box's `borg serve` evidently lived on until the box noticed the connection was dead.
 `lock_wait: 600` lets each try wait 10 minutes for the lock rather than borg's default of 1 second, which carries the retries past that window.
 The price is that a lock held for real, such as a mounted archive on falcon, costs each try 10 minutes before it fails.

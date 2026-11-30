@@ -47,7 +47,9 @@ checks:
       data_sample_percentage: 1
       data_tolerance_percentage: 0.5
 
-retries: 3
+# borgmatic 2.2.1 never stops retrying after an attempt succeeds, so each run would back up 4 times over 30 minutes of waits.
+# Put retries back to 3 once a release fixes that.
+retries: 0
 retry_wait: 300
 # A connection that drops mid-backup can leave the repository locked on the Storage Box for about half an hour, so each try waits out a lock rather than failing on it at once.
 lock_wait: 600
