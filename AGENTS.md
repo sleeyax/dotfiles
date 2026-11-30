@@ -399,7 +399,9 @@ An hourly elapse that comes due during a long run fires again the moment the run
 
 panda's `on-schedule.sh` also skips while it is off the charger with its battery at 30% or less; a skipped hour writes nothing, so the next hour on AC or above 30% still gets the day's attempt.
 A battery that drops below 30% during a run doesn't stop it, since the condition is only checked at start.
-Only a judgement of now reads the battery, so the pill's question about the next elapse isn't answered with the charge at the time it asks.
+It skips on the Wi-Fi networks in its `SKIP_NETWORKS` as well: `TM_Intern` resets the SSH connection to the Storage Box a few seconds into every upload, after the login and the repository open have gone through, so a run there could only fail and use up the day.
+The network is read from NetworkManager's active Wi-Fi SSID, and a machine without `nmcli` is never on a skipped network.
+Only a judgement of now reads the battery or the network, so the pill's question about the next elapse isn't answered with the state at the time it asks.
 A skip by the condition leaves the unit inactive rather than failed, so `OnFailure=backup-failed.service`, a `notify-send`, fires only for a run that started and failed.
 
 borgmatic runs beside a `systemd-inhibit --what=sleep --mode=block`, which `borgmatic/inhibit-sleep.sh` starts in the background before it `exec`s borgmatic.

@@ -98,6 +98,7 @@ When it goes off depends on the machine, because falcon and panda are used at di
 - **The first backup that runs wins the day:** once a backup has ended, whether it succeeded or failed, the rest of the day is skipped. A failed backup is tried again tomorrow rather than every hour; to try sooner, run one by hand.
 - **A backup you shut panda down in the middle of doesn't count:** the next hour you are logged in tries again.
 - **panda's battery is at 30% or less and it isn't on the charger:** that hour is skipped, so a backup never drains a low battery. The next hour on the charger, or above 30%, takes it. A backup that has started carries on even if the battery drops below 30% while it runs.
+- **panda is on a Wi-Fi network that cuts off uploads to the Storage Box:** that hour is skipped rather than failing, and the next hour on another network takes it. `TM_Intern` is the one such network so far; the list is `SKIP_NETWORKS` in panda's `on-schedule.sh`. Days spent only on such networks go without a backup, which the [stale warning](#when-backups-fail-or-go-stale) tells you about.
 - **A backup you started by hand, or a mounted archive, is still there:** that hour is skipped too, rather than failing on the locked repository.
 
 Because it runs while you work, panda's backup gives way to everything else: it gets processor time and disk access only when nothing else wants them.
@@ -599,7 +600,7 @@ The next scheduled backup carries on from the rolled-back repository; the first 
 When the [waybar icon](#reading-the-waybar-icon) is amber, a backup hasn't run in a while, or each one has been skipped:
 
 1. Hover over the icon. If it says **No backup is scheduled**, turn the scheduled backups back on (see [When backups run](#when-backups-run)).
-2. Otherwise falcon was probably off or asleep at 19:00 for a few evenings, or panda was used only on a low battery, and each of those days was skipped. Backups also only run while you are logged in, so a machine left at the login screen skips them too. Run a backup by hand: `borgmatic --verbosity 1 --progress --stats`.
+2. Otherwise falcon was probably off or asleep at 19:00 for a few evenings, or panda was used only on a low battery or on a network listed in `SKIP_NETWORKS`, and each of those days was skipped. Backups also only run while you are logged in, so a machine left at the login screen skips them too. Run a backup by hand: `borgmatic --verbosity 1 --progress --stats`.
 
 When the icon is red, the last backup failed.
 If it was a scheduled one, click the icon and read the last lines of the log; if you ran it by hand, its error is in the terminal you ran it in.

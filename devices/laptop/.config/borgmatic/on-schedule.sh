@@ -9,6 +9,8 @@ set -euo pipefail
 
 STATUS="${XDG_STATE_HOME:-$HOME/.local/state}/backup/status.json"
 MIN_BATTERY=30
+# These networks reset the SSH connection to the Storage Box a few seconds into the upload, so a run on them can only fail.
+SKIP_NETWORKS=(TM_Intern)
 
 battery_too_low() {
     local supply
@@ -23,16 +25,33 @@ battery_too_low() {
     return 1
 }
 
+on_skipped_network() {
+    local ssid skipped
+    command -v nmcli >/dev/null || return 1
+    while IFS= read -r ssid; do
+        for skipped in "${SKIP_NETWORKS[@]}"; do
+            [ "$ssid" = "$skipped" ] && return 0
+        done
+    done < <(nmcli -g ACTIVE,SSID device wifi list --rescan no | sed -n 's/^yes://p')
+    return 1
+}
+
 if ! day=$(date -d "${1:-now}" +%F 2>/dev/null); then
     echo "usage: ${0##*/} [TIME]" >&2
     exit 255
 fi
 midnight=$(date -d "$day" +%s)
 
-# The charge now says nothing about a later time, so only a judgement of now looks at it.
-if [ -z "${1:-}" ] && battery_too_low; then
-    echo "The battery is at ${MIN_BATTERY}% or less and not charging; skipping this hour." >&2
-    exit 1
+# The charge and the network now say nothing about a later time, so only a judgement of now looks at them.
+if [ -z "${1:-}" ]; then
+    if battery_too_low; then
+        echo "The battery is at ${MIN_BATTERY}% or less and not charging; skipping this hour." >&2
+        exit 1
+    fi
+    if on_skipped_network; then
+        echo "This network cuts off uploads to the Storage Box; skipping this hour." >&2
+        exit 1
+    fi
 fi
 
 # A backup by hand, or a mounted archive, holds the repository lock, and a run started now would fail on it and use up the day.
