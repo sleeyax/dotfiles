@@ -499,9 +499,10 @@ window#waybar.empty #window {
     transition: all 0.3s ease-out;
 }
 
-/* The `*` stack falls back to a Nerd Font whose icons are wider than their advance, so a lone icon spills into the right padding; the Propo variant's advance fits the icon. */
-#custom-vpn label,
-#custom-backup label {
+/* The `*` stack falls back to a Nerd Font whose icons are wider than their advance, so a lone icon spills into the right padding; the Propo variant's advance fits the icon.
+   A custom module's ID is on its label, so the rule targets the ID: a `label` descendant selector matches nothing. */
+#custom-vpn,
+#custom-backup {
     font-family: "Fira Sans Semibold", "FiraCode Nerd Font Propo", sans-serif;
 }
 
