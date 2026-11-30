@@ -397,8 +397,10 @@ Both scripts take the same optional argument, a time in any form `date -d` reads
 `backup.service` runs at `Nice=19` and `IOSchedulingClass=idle` on both machines, for panda's sake.
 An hourly elapse that comes due during a long run fires again the moment the run ends, and the condition is what turns that into a skip.
 
-`ConditionACPower=true` holds on a machine with no AC connectors at all, so it only ever skips panda on battery; a skipped hour writes nothing, so the next hour on AC still gets the day's attempt.
-A skip by either condition leaves the unit inactive rather than failed, so `OnFailure=backup-failed.service`, a `notify-send`, fires only for a run that started and failed.
+panda's `on-schedule.sh` also skips while it is off the charger with its battery at 30% or less; a skipped hour writes nothing, so the next hour on AC or above 30% still gets the day's attempt.
+A battery that drops below 30% during a run doesn't stop it, since the condition is only checked at start.
+Only a judgement of now reads the battery, so the pill's question about the next elapse isn't answered with the charge at the time it asks.
+A skip by the condition leaves the unit inactive rather than failed, so `OnFailure=backup-failed.service`, a `notify-send`, fires only for a run that started and failed.
 
 borgmatic runs beside a `systemd-inhibit --what=sleep --mode=block`, which `borgmatic/inhibit-sleep.sh` starts in the background before it `exec`s borgmatic.
 borgmatic has to be the unit's main process: systemd sends a stop's SIGTERM to every process in the unit and kills whatever is left once the main process exits.

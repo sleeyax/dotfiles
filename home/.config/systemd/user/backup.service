@@ -3,7 +3,6 @@
 
 [Unit]
 Description=Back up the home directory to the Storage Box
-ConditionACPower=true
 OnFailure=backup-failed.service
 
 [Service]
