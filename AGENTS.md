@@ -149,7 +149,7 @@ Customised Hyprland configs live in `home/.config/hypr/` and `devices/*/.config/
 - `custom.lua` — autostart, window rules, visual tweaks; loaded last, so it wins over everything (base)
 - `games.lua` — Steam game rules, `require`d from `custom.lua` (base)
 - `conf/keybindings.lua` — every bind, then our unbinds/rebinds at the end (base)
-- `conf/animations.lua` — animations off (base)
+- `conf/animations.lua` — animations off, except ML4W's slide on the special workspace (base)
 
 `custom.lua` and `games.lua` are files ML4W never shipped; `hyprland.lua` opt-in loads `custom.lua` if present. Since it is loaded last, it remains the cheapest place to put a change that has to win.
 
